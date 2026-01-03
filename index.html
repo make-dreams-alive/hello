@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simple Platformer</title>
+    <style>
+        body { margin: 0; overflow: hidden; background: #5c94fc; font-family: sans-serif; }
+        canvas { display: block; background: #5c94fc; border-bottom: 20px solid #70483c; }
+        .ui { position: absolute; top: 10px; left: 10px; color: white; font-size: 20px; }
+    </style>
+</head>
+<body>
+    <div class="ui">Use ARROW KEYS or WASD to Move & Jump</div>
+    <canvas id="gameCanvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const gravity = 0.8;
+        const keys = { right: false, left: false, up: false };
+
+        class Player {
+            constructor() {
+                this.pos = { x: 100, y: 100 };
+                this.vel = { x: 0, y: 0 };
+                this.width = 40;
+                this.height = 40;
+                this.speed = 7;
+                this.jumpStrength = -15;
+                this.grounded = false;
+            }
+
+            draw() {
+                ctx.fillStyle = '#ff0000'; // Mario Red
+                ctx.fillRect(this.pos.x, this.pos.y, this.width, this.height);
+            }
+
+            update() {
+                this.draw();
+                this.pos.x += this.vel.x;
+                this.pos.y += this.vel.y;
+
+                // Gravity logic
+                if (this.pos.y + this.height + this.vel.y <= canvas.height - 20) {
+                    this.vel.y += gravity;
+                    this.grounded = false;
+                } else {
+                    this.vel.y = 0;
+                    this.grounded = true;
+                    this.pos.y = canvas.height - 20 - this.height;
+                }
+
+                // Movement logic
+                if (keys.right) this.vel.x = this.speed;
+                else if (keys.left) this.vel.x = -this.speed;
+                else this.vel.x = 0;
+
+                if (keys.up && this.grounded) {
+                    this.vel.y = this.jumpStrength;
+                    this.grounded = false;
+                }
+            }
+        }
+
+        const player = new Player();
+
+        function animate() {
+            requestAnimationFrame(animate);
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            player.update();
+        }
+
+        // Input listeners
+        window.addEventListener('keydown', ({ keyCode }) => {
+            if (keyCode === 39 || keyCode === 68) keys.right = true;
+            if (keyCode === 37 || keyCode === 65) keys.left = true;
+            if (keyCode === 38 || keyCode === 87 || keyCode === 32) keys.up = true;
+        });
+
+        window.addEventListener('keyup', ({ keyCode }) => {
+            if (keyCode === 39 || keyCode === 68) keys.right = false;
+            if (keyCode === 37 || keyCode === 65) keys.left = false;
+            if (keyCode === 38 || keyCode === 87 || keyCode === 32) keys.up = false;
+        });
+
+        animate();
+    </script>
+</body>
+</html>
